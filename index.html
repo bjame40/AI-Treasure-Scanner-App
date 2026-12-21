@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="AI Treasure Scanner - quét, ghi nhận và đánh giá đồ sưu tầm.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>AI Treasure Scanner</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364d;--muted:#9eacc0;--gold:#e7bd62;--green:#8ed8ad}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c30,#080d17 65%);font:16px system-ui,-apple-system,sans-serif;color:#f4f6fa}
+main{max-width:720px;margin:auto;padding:18px 16px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 20px}
+.brand{font-weight:800;letter-spacing:.08em;font-size:17px}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.pill{border:1px solid #3b604d;color:var(--green);border-radius:99px;padding:6px 10px;font-size:11px}
+h1{font-size:27px;line-height:1.15;margin:8px 0}.lead{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 18px}
+.card{background:rgba(18,29,46,.94);border:1px solid var(--line);border-radius:18px;padding:15px;margin:13px 0}
+.camera{position:relative;background:#05080e;border:1px solid #34435a;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+video,img.preview{width:100%;height:100%;object-fit:contain;display:none}.placeholder{text-align:center;color:var(--muted);padding:18px}.placeholder span{font-size:38px;display:block;margin-bottom:8px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+button,.filebtn{border:0;border-radius:12px;padding:13px 10px;font-weight:700;font-size:14px;cursor:pointer;text-align:center}
+.primary{background:var(--gold);color:#18202c}.secondary{background:#25364e;color:#f4f6fa}.outline{background:transparent;border:1px solid #465873;color:#dce5f1}
+button:disabled{opacity:.4;cursor:not-allowed}
+label{display:block;font-size:13px;color:#c5d0df;margin:13px 0 6px}
+input,select,textarea{width:100%;border:1px solid #34445b;border-radius:10px;background:#0b1422;color:#fff;padding:12px;font:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+.result{border:1px dashed #52627a;border-radius:12px;padding:13px;margin-top:12px}
+.result strong{color:var(--gold)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.small{font-size:11px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+#status{font-size:12px;color:var(--green);min-height:18px;margin-top:8px}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div><div class="brand">✦ AI TREASURE SCANNER</div><div class="sub">FIELD EDITION · AUSTRALIA</div></div><div class="pill">BẢN THỬ NGHIỆM V1</div></div>
+ <h1>Quét món đồ.<br>Kiểm tra giá trị.</h1>
+ <p class="lead">Chụp đồ vật tại chợ trời, lưu thông tin và tính thử biên lợi nhuận. Bản V1 có camera và hồ sơ món đồ; AI định giá trực tuyến sẽ được kết nối ở bước tiếp theo.</p>
+
+ <section class="card">
+  <b>01 · CAMERA QUÉT ĐỒ</b>
+  <div class="camera" style="margin-top:12px">
+   <video id="video" playsinline autoplay></video>
+   <img id="preview" class="preview" alt="Ảnh món đồ đã chụp">
+   <div id="placeholder" class="placeholder"><span>⌚</span>Đưa món đồ vào khung hình<br><small>Nhấn “Mở camera” để bắt đầu</small></div>
+  </div>
+  <div class="controls">
+   <button class="primary" id="start">Mở camera</button>
+   <button class="secondary" id="snap" disabled>Chụp ảnh</button>
+   <button class="outline" id="retake" disabled>Chụp lại</button>
+   <label class="filebtn secondary" for="file" style="margin:0">Chọn ảnh có sẵn</label>
+   <input id="file" type="file" accept="image/*" capture="environment" hidden>
+  </div>
+  <div id="status" aria-live="polite"></div>
+  <p class="note">Camera chỉ hoạt động trên trang HTTPS hoặc localhost và cần bạn cấp quyền. Ảnh không tự động được gửi đi đâu trong bản thử nghiệm này.</p>
+ </section>
+
+ <section class="card">
+  <b>02 · THÔNG TIN MÓN ĐỒ</b>
+  <label for="name">Tên / thương hiệu đọc được</label>
+  <input id="name" placeholder="Ví dụ: đồng hồ Seiko, máy ảnh film...">
+  <div class="grid">
+   <div><label for="category">Loại đồ</label><select id="category"><option>Đồng hồ</option><option>Đồ cổ</option><option>Trang sức</option><option>Máy ảnh</option><option>Đồ sưu tầm</option><option>Khác</option></select></div>
+   <div><label for="condition">Tình trạng</label><select id="condition"><option>Chưa kiểm tra</option><option>Hoạt động tốt</option><option>Không hoạt động</option><option>Hư hỏng / thiếu bộ phận</option></select></div>
+  </div>
+  <label for="details">Mã model, ký hiệu hoặc ghi chú</label>
+  <textarea id="details" rows="2" placeholder="Ghi chữ ở mặt số, mã ở mặt sau, phụ kiện đi kèm..."></textarea>
+  <div class="grid">
+   <div><label for="buy">Giá người bán yêu cầu (AUD)</label><input id="buy" type="number" min="0" step="0.01" placeholder="Ví dụ 25"></div>
+   <div><label for="estimate">Giá bán dự kiến (AUD)</label><input id="estimate" type="number" min="0" step="0.01" placeholder="Chỉ nhập khi đã có căn cứ"></div>
+  </div>
+  <button class="primary" id="calc" style="width:100%;margin-top:14px">Tính chênh lệch dự kiến</button>
+  <div class="result" id="result" hidden></div>
+  <p class="note">Giá bán dự kiến là số bạn nhập, không phải giá AI xác nhận. Chưa trừ phí nền tảng, vận chuyển, sửa chữa hoặc thuế.</p>
+ </section>
+
+ <section class="card">
+  <b>03 · HỒ SƠ ĐÃ QUÉT</b>
+  <div id="saved" class="note" style="margin-top:10px">Chưa có món đồ nào được lưu trên thiết bị này.</div>
+  <div class="actions" style="margin-top:12px"><button class="secondary" id="save">Lưu hồ sơ món đồ</button><button class="outline" id="export">Xuất danh sách CSV</button></div>
+ </section>
+ <p class="small">AI TREASURE SCANNER · V1 prototype · Công cụ tham khảo, không phải thẩm định chuyên nghiệp. Không mua chỉ dựa trên ảnh hoặc mức giá ước tính.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let stream=null, photoData="", records=[];
+function say(t){$("status").textContent=t}
+function showPhoto(src){$("preview").src=src;$("preview").style.display="block";$("video").style.display="none";$("placeholder").style.display="none";photoData=src;$("retake").disabled=false}
+$("start").onclick=async()=>{
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});$("video").srcObject=stream;$("video").style.display="block";$("preview").style.display="none";$("placeholder").style.display="none";$("snap").disabled=false;say("Camera đã bật. Hãy căn món đồ trong khung hình.");}
+ catch(e){say("Không mở được camera. Hãy cho phép quyền camera và mở ứng dụng bằng đường dẫn HTTPS.");}
+};
+$("snap").onclick=()=>{const v=$("video"),c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);showPhoto(c.toDataURL("image/jpeg",.82));say("Đã chụp ảnh. Bạn có thể nhập thông tin món đồ.");};
+$("retake").onclick=()=>{if(stream){$("video").style.display="block";$("preview").style.display="none";$("snap").disabled=false;}else{$("file").click();}};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>showPhoto(r.result);r.readAsDataURL(f);say("Đã chọn ảnh từ điện thoại.");};
+$("calc").onclick=()=>{const b=Number($("buy").value),s=Number($("estimate").value);if($("buy").value===""||$("estimate").value===""){ $("result").hidden=false;$("result").textContent="Hãy nhập cả giá mua và giá bán dự kiến để tính.";return;}const d=s-b,p=b>0?d/b*100:0;$("result").hidden=false;$("result").innerHTML=`Chênh lệch trước chi phí: <strong>${d.toFixed(2)} AUD</strong><br>Tỷ lệ trên giá mua: <strong>${p.toFixed(1)}%</strong><br><span class="note">Đây chưa phải lợi nhuận ròng.</span>`;};
+function render(){if(!records.length){$("saved").textContent="Chưa có món đồ nào được lưu trên thiết bị này.";return;}$("saved").innerHTML=records.map((r,i)=>`<div style="padding:9px 0;border-bottom:1px solid #26364d"><b>${i+1}. ${esc(r.name||"Chưa đặt tên")}</b><div class="small">${esc(r.category)} · Mua: ${r.buy||"—"} AUD · Dự kiến: ${r.estimate||"—"} AUD</div></div>`).join("");}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("save").onclick=()=>{records.push({name:$("name").value,category:$("category").value,condition:$("condition").value,details:$("details").value,buy:$("buy").value,estimate:$("estimate").value,date:new Date().toISOString()});render();say("Đã lưu hồ sơ trong phiên sử dụng hiện tại.");};
+$("export").onclick=()=>{if(!records.length){say("Chưa có hồ sơ để xuất.");return;}const rows=[["Tên","Loại","Tình trạng","Ghi chú","Giá mua AUD","Giá dự kiến AUD","Ngày"],...records.map(r=>[r.name,r.category,r.condition,r.details,r.buy,r.estimate,r.date])];const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="treasure-scans.csv";a.click();URL.revokeObjectURL(a.href);};
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>

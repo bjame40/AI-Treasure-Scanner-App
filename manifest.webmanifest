@@ -1,0 +1,9 @@
+{
+  "name": "AI Treasure Scanner",
+  "short_name": "Treasure Scan",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "Quét và ghi nhận đồ sưu tầm bằng điện thoại."
+}
